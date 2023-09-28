@@ -1,0 +1,117 @@
+openapi: 3.0.3
+info:
+  title: WiFi Clock Api
+  description: WiFi Clock Api
+  version: 1.0.0
+servers:
+  - url: 'https'
+paths:
+   /sensors:
+     get:
+       description: Get all sensor readings with timestamp
+       parameters:
+         - $ref: '#/components/parameters/TimeRange'
+       responses:
+         200:
+           description: Successfully read all sensors and will return values
+           content:
+             application/json:
+               schema:
+                 $ref: '#/components/schemas/Sensor_Values'
+         400:
+           description: Bad Request - incorrect range parameter value
+           content:
+             application/json:
+               schema:
+                 $ref: '#/components/schemas/Error'
+         500:
+           description: Failed to read sensors
+           content:
+             application/json:
+               schema:
+                 $ref: '#/components/schemas/Error'
+
+   /sensors/temperature:
+     get:
+       description: Get temperature reading(s)
+       parameters:
+         - $ref: '#/components/parameters/TimeRange'
+       responses:
+         200:
+           description: Temperature readings
+           content:
+             application/json:
+               schema:
+                 $ref: '#/components/schemas/Temperature'
+         400:
+           description: Bad Request - incorrect range parameter value
+           content:
+             application/json:
+               schema:
+                 $ref: '#/components/schemas/Error'
+         500:
+           description: Failed to read sensors
+           content:
+             application/json:
+               schema:
+                 $ref: '#/components/schemas/Error'
+
+
+components:
+  parameters:
+    TimeRange:
+      name: range
+      in: query
+      description: Time range for sensor readings
+      schema:
+        $ref: '#/components/schemas/Range'
+  schemas:
+    Temperature:
+      type: object
+      required:
+        - timestamp
+        - temperature
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        temperature:
+          type: number
+
+    Sensor_Values:
+      type: object
+      required:
+        - timestamp
+        - temperature
+        - pressure
+        - humidity
+        - air_quality
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        temperature:
+          type: number
+        pressure:
+          type: number
+        humidity:
+          type: number
+        air_quality:
+          type: number
+
+    Range:
+      type: string
+      enum:
+        - 1hour
+        - 6hours
+        - 1day
+        - 7days
+        - 1month
+
+    Error:
+      type: object
+      properties:
+        code:
+          type: number
+        reason:
+          type: string
