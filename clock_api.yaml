@@ -3,8 +3,10 @@ info:
   title: WiFi Clock Api
   description: WiFi Clock Api
   version: 1.0.0
+
 servers:
   - url: 'https'
+
 paths:
    /sensors:
      get:
@@ -17,7 +19,9 @@ paths:
            content:
              application/json:
                schema:
-                 $ref: '#/components/schemas/Sensor_Values'
+                 oneOf:
+                   - $ref: '#/components/schemas/Sensor_Value'
+                   - $ref: '#/components/schemas/Sensor_Values'
          400:
            description: Bad Request - incorrect range parameter value
            content:
@@ -30,32 +34,81 @@ paths:
              application/json:
                schema:
                  $ref: '#/components/schemas/Error'
+   /time:
+      get:
+        description: Get the current local time
+        responses:
+          200:
+            description: Successully read current time
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/Time_Value'
+   /settings:
+      get:
+        description: Get current clock settings
+        responses:
+          200:
+            description: Get the current clock settings
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/Clock_Settings'
+      post:
+        description: Update clock settings
+        requestBody:
+          description: Update clock settings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Clock_Settings'
+        responses:
+          204:
+            description: Update succeeded
 
-   /sensors/temperature:
+   /settings/colours:
      get:
-       description: Get temperature reading(s)
-       parameters:
-         - $ref: '#/components/parameters/TimeRange'
+       description: Get colours used for clock display
        responses:
          200:
-           description: Temperature readings
+           description: Get colours used for clock display
            content:
              application/json:
                schema:
-                 $ref: '#/components/schemas/Temperature'
-         400:
-           description: Bad Request - incorrect range parameter value
-           content:
-             application/json:
-               schema:
-                 $ref: '#/components/schemas/Error'
-         500:
-           description: Failed to read sensors
-           content:
-             application/json:
-               schema:
-                 $ref: '#/components/schemas/Error'
+                 $ref: '#/components/schemas/Clock_Colours'
+     post:
+       description: Update clock display colours
+       requestBody:
+         description: Update clock display colours
+         content:
+           application/json:
+             schema:
+               $ref: '#/components/schemas/Clock_Colours'
+       responses:
+         204:
+           description: Successfully updated colours
 
+   /settings/sensors:
+     get:
+       description: Get sensor settings
+       responses:
+         200:
+           description: Get current sensor settings
+           content:
+             application/json:
+               schema:
+                $ref: '#/components/schemas/Sensor_Settings'
+     post:
+       description: Update sensor settings
+       requestBody:
+         description: Update sensor settings
+         content:
+           application/json:
+             schema:
+               $ref: '#/components/schemas/Sensor_Settings'
+       responses:
+         204:
+           description: Successfully updated sensor settings
 
 components:
   parameters:
@@ -65,20 +118,23 @@ components:
       description: Time range for sensor readings
       schema:
         $ref: '#/components/schemas/Range'
+
   schemas:
-    Temperature:
+    Time_Value:
       type: object
       required:
-        - timestamp
-        - temperature
+        - datetime
       properties:
-        timestamp:
+        datetime:
           type: string
           format: date-time
-        temperature:
-          type: number
 
     Sensor_Values:
+      type: array
+      items:
+        $ref: '#/components/schemas/Sensor_Value'
+
+    Sensor_Value:
       type: object
       required:
         - timestamp
@@ -92,12 +148,112 @@ components:
           format: date-time
         temperature:
           type: number
+          minimum: -50
+          maximum: 40
+          example: 18
         pressure:
           type: number
+          minimum: 950
+          maximum: 1050
+          example: 1005
         humidity:
           type: number
+          minimum: 25
+          maximum: 75
+          example: 48
         air_quality:
           type: number
+          minimum: 0
+          maximum: 500
+          example: 25
+
+    Sensor_Settings:
+      type: object
+      properties:
+        temperature:
+          $ref: '#/components/schemas/Active'
+        pressure:
+          $ref: '#/components/schemas/Active'
+        humidity:
+          $ref: '#/components/schemas/Active'
+        air_quality:
+          $ref: '#/components/schemas/Active'
+        display:
+          $ref: '#/components/schemas/Sensor_Display'
+
+    Clock_Settings:
+      type: object
+      required:
+        - colours
+      properties:
+        colours:
+          $ref: '#/components/schemas/Clock_Colours'
+        sensors:
+          $ref: '#/components/schemas/Sensor_Settings'
+
+    Clock_Colours:
+      type: object
+      required:
+        - marker
+        - hour_hand
+        - minute_hand
+        - caridnal
+      properties:
+        marker:
+          $ref: '#/components/schemas/Colour'
+        hour_hand:
+          $ref: '#/components/schemas/Colour'
+        minute_hand:
+          $ref: '#/components/schemas/Colour'
+        cardinal:
+          type: object
+          properties:
+            use_sensor:
+              type: boolean
+            colour:
+              $ref: '#/components/schemas/Colour'
+            sensor:
+              $ref: '#/components/schemas/Sensor'
+      example:
+        marker: "#040404"
+        hour_hand: "#0000FF"
+        minute_hand: "#FF0000"
+        cardinal:
+          use_sensor: "false"
+          colour: "#00FF00"
+          sensor: "temperature"
+
+    Sensor_Display:
+      type: object
+      description:
+        Defines how sensor values are displayed as a colour on the clock face.
+        The cardinal (12, 3, 6, 9) markers are used for this. The colour will be
+        as follows
+          When the sensor value is less than or equal to `minimum_value` the colour
+          will be `minimum_colour`
+          When the sensor value is greater than or equal to `maximum_value` the colour
+          will be `maximum_colour`
+          When the sensor value is between `optimal_low` and `optimal_high` the colour
+          will be `optimal_colour`
+          When the sensor value is between `minimum_value` and `optimal_low` the colour
+          will be a mix of `minimum_colour` and `optimal_colour`
+          When the sensor value is between 'optimal_high` and `maiximum_value` the 
+          colour will be a mix of `optimal_colour` and `maximum_colour`
+      properties:
+        minimum_value:
+          type: number
+        minimum_colour:
+          $ref: '#/components/schemas/Colour'
+        maximum_value:
+          type: number
+        maximum_colour:
+          $ref: '#/components/schemas/Colour'
+        optimal_low:
+          type: number
+        optimal_high:
+          type: number
+        optimal_colour:
+          $ref: '#/components/schemas/Colour'
 
     Range:
       type: string
@@ -107,6 +263,26 @@ components:
         - 1day
         - 7days
         - 1month
+
+    Active:
+      type: string
+      enum:
+        - on
+        - off
+      example: "on"
+
+    Colour:
+      type: string
+      pattern: ^#[0-9a-fA-F]{6}$
+      example: "#00FF00"
+
+    Sensor:
+      type: string
+      enum:
+        - temperature
+        - pressure
+        - humidity
+        - air_quality
 
     Error:
       type: object

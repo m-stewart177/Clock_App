@@ -1,9 +1,22 @@
 ### Notes on clock api design
 
+#### Users
+* Clock user
+  * Looks at clock to see the current time
+  * May wish to adjust colours of the clock display
+  * May wish to adjust daylight savings time
+* Environment Watcher
+  * Interested in the sensors provided
+  * May wish to see current sensor readings
+  * May wish to review past sensor trends
+  * May wish to enable/disable sensors
+  * May wish to control aggregation of sensor data
+
+#### Api functions
 * Time Operations
   * GET current time
-  * GET Daylight Savings
-  * Set clock to current time
+  * *GET Daylight Savings*
+  * *Set clock to current time*
 * Clock configuration
   * Colour setting for:
   * Markers - fixed colour
