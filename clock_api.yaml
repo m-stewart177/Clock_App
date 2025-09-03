@@ -164,7 +164,32 @@ paths:
           500:
             $ref: '#/components/responses/500'
 
-
+  /display:
+    summary: Provides operations to control tyhe clock display
+    get:
+      tags:
+        - Display
+      description: |
+        ## Display Control
+        Allows the setting of colours used in the clock display.
+        * Markers: used to mark the position of hours
+        * Hour Hand: marks the current hour
+        * Minute Hand: marks the current minute
+        * "Cardinal" markers: used to set colour of hours 12, 3, 6 & 9
+          * Fixed colour
+          * Temperature dependant colour
+            * Baltic - below recommended temperature
+            * Goldilocks - within optimal range
+            * Tropical - above recommended temperature
+      responses:
+        200:
+          description: Returns current display settings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Display_Colours'
+        500:
+          $ref: '#/components/responses/500'
 
 
 components:
@@ -185,8 +210,7 @@ components:
           type: string
           format: date-time
         daylight_savings:
-          type: string
-          enum: [ off, on ]
+          $ref: '#/components/schemas/Active'
         timezone:
           type: string
 
@@ -207,15 +231,7 @@ components:
         time_zone:
           type: string
 
-    Clock_Settings:
-      type: object
-      required:
-        - colours
-      properties:
-        colours:
-          $ref: '#/components/schemas/Clock_Colours'
-
-    Clock_Colours:
+    Display_Colours:
       type: object
       required:
         - marker
@@ -246,48 +262,6 @@ components:
           use_sensor: "false"
           colour: "#00FF00"
           sensor: "temperature"
-
-    Sensor_Display:
-      type: object
-      description:
-        Defines how sensor values are displayed as a colour on the clock face.
-        The cardinal (12, 3, 6, 9) markers are used for this. The colour will be
-        as follows
-        When the sensor value is less than or equal to `minimum_value` the colour
-        will be `minimum_colour`
-        When the sensor value is greater than or equal to `maximum_value` the colour
-        will be `maximum_colour`
-        When the sensor value is between `optimal_low` and `optimal_high` the colour
-        will be `optimal_colour`
-        When the sensor value is between `minimum_value` and `optimal_low` the colour
-        will be a mix of `minimum_colour` and `optimal_colour`
-        When the sensor value is between 'optimal_high` and `maiximum_value` the
-        colour will be a mix of `optimal_colour` and `maximum_colour`
-      properties:
-        minimum_value:
-          type: number
-        minimum_colour:
-          $ref: '#/components/schemas/Colour'
-        maximum_value:
-          type: number
-        maximum_colour:
-          $ref: '#/components/schemas/Colour'
-        optimal_low:
-          type: number
-        optimal_high:
-          type: number
-        optimal_colour:
-          $ref: '#/components/schemas/Colour'
-
-    Range:
-      type: string
-      enum:
-        - 1hour
-        - 6hours
-        - 1day
-        - 7days
-        - 1month
-
     Active:
       type: string
       enum:
