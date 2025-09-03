@@ -5,181 +5,207 @@ info:
   version: 1.0.0
 
 servers:
-  - url: 'https'
+  - url: 'http'
 
 paths:
-   /sensors:
-     get:
-       description: Get all sensor readings with timestamp
-       parameters:
-         - $ref: '#/components/parameters/TimeRange'
-       responses:
-         200:
-           description: Successfully read all sensors and will return values
-           content:
-             application/json:
-               schema:
-                 oneOf:
-                   - $ref: '#/components/schemas/Sensor_Value'
-                   - $ref: '#/components/schemas/Sensor_Values'
-         400:
-           description: Bad Request - incorrect range parameter value
-           content:
-             application/json:
-               schema:
-                 $ref: '#/components/schemas/Error'
-         500:
-           description: Failed to read sensors
-           content:
-             application/json:
-               schema:
-                 $ref: '#/components/schemas/Error'
-   /time:
-      get:
-        description: Get the current local time
-        responses:
-          200:
-            description: Successully read current time
-            content:
-              application/json:
-                schema:
-                  $ref: '#/components/schemas/Time_Value'
-   /settings:
-      get:
-        description: Get current clock settings
-        responses:
-          200:
-            description: Get the current clock settings
-            content:
-              application/json:
-                schema:
-                  $ref: '#/components/schemas/Clock_Settings'
-      post:
-        description: Update clock settings
-        requestBody:
-          description: Update clock settings
+  /clock:
+    summary: Provides time keeping operations
+    get:
+      tags:
+        - Clock
+      description: |
+        ## Get clock details
+         Returns current date and time.
+         Daylight savings is on or off
+         Timezone used by clock
+      responses:
+        200:
+          description: Successfully get clock details and will return values
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Clock_Settings'
+                $ref: '#/components/schemas/Clock_Detail'
+        400:
+          $ref: '#/components/responses/400'
+        500:
+          $ref: '#/components/responses/500'
+
+    put:
+      tags:
+        - Clock
+      description: |
+        ## Set clock details
+         Can be used to set current time, 
+         force daylight savings mode,
+         or change the timezone
+      requestBody:
+        required: true
+        content:
+         application/json:
+           schema:
+             $ref: '#/components/schemas/Clock_Detail'
+      responses:
+        200:
+           description: Sets new values and returns new details
+           content:
+             application/json:
+               schema:
+                 $ref: '#/components/schemas/Clock_Detail'
+        400:
+          $ref: '#/components/responses/400'
+        500:
+          $ref: '#/components/responses/500'
+
+  /clock/time:
+    get:
+      tags:
+        - Clock
+      summary: Get the current local time
+      responses:
+        200:
+          description: Returns current local time
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Time_Value'
+        500:
+          $ref: '#/components/responses/500'
+    put:
+      tags:
+        - Clock
+      summary: Set the current local time
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Time_Value'
+      responses:
+        200:
+          description: New time successfully set and return new time
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Time_Value'
+        400:
+          $ref: '#/components/responses/400'
+        500:
+          $ref: '#/components/responses/500'
+
+  /clock/daylight_savings:
+    get:
+      tags:
+        - Clock
+      summary: Get current setting of daylight savings mode
+      responses:
+        200:
+          description: Return current daylight savings time mode
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Daylight_Savings_Value'
+        500:
+          $ref: '#/components/responses/500'
+    put:
+      tags:
+        - Clock
+      summary: Set daylight savings mode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Daylight_Savings_Value'
+      responses:
+        200:
+          description: New daylight savings mode set and return new value
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Daylight_Savings_Value'
+        400:
+          $ref: '#/components/responses/400'
+        500:
+          $ref: '#/components/responses/500'
+
+  /clock/time_zone:
+      get:
+        tags:
+          - Clock
+        summary: Get the current time zone for the clock
         responses:
-          204:
-            description: Update succeeded
+          200:
+            description: Returns the current time zone
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/Time_Zone_Value'
+          500:
+            $ref: '#/components/responses/500'
+      put:
+        tags:
+          - Clock
+        summary: Set time zone for the clock
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Time_Zone_Value'
+        responses:
+          200:
+            description: Successfully set new time zone
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/Time_Zone_Value'
+          400:
+            $ref: '#/components/responses/400'
+          500:
+            $ref: '#/components/responses/500'
 
-   /settings/colours:
-     get:
-       description: Get colours used for clock display
-       responses:
-         200:
-           description: Get colours used for clock display
-           content:
-             application/json:
-               schema:
-                 $ref: '#/components/schemas/Clock_Colours'
-     post:
-       description: Update clock display colours
-       requestBody:
-         description: Update clock display colours
-         content:
-           application/json:
-             schema:
-               $ref: '#/components/schemas/Clock_Colours'
-       responses:
-         204:
-           description: Successfully updated colours
 
-   /settings/sensors:
-     get:
-       description: Get sensor settings
-       responses:
-         200:
-           description: Get current sensor settings
-           content:
-             application/json:
-               schema:
-                $ref: '#/components/schemas/Sensor_Settings'
-     post:
-       description: Update sensor settings
-       requestBody:
-         description: Update sensor settings
-         content:
-           application/json:
-             schema:
-               $ref: '#/components/schemas/Sensor_Settings'
-       responses:
-         204:
-           description: Successfully updated sensor settings
+
 
 components:
-  parameters:
-    TimeRange:
-      name: range
-      in: query
-      description: Time range for sensor readings
-      schema:
-        $ref: '#/components/schemas/Range'
-
   schemas:
     Time_Value:
       type: object
       required:
-        - datetime
+        - time
       properties:
-        datetime:
+        time:
           type: string
           format: date-time
 
-    Sensor_Values:
-      type: array
-      items:
-        $ref: '#/components/schemas/Sensor_Value'
+    Clock_Detail:
+      type: object
+      properties:
+        time:
+          type: string
+          format: date-time
+        daylight_savings:
+          type: string
+          enum: [ off, on ]
+        timezone:
+          type: string
 
-    Sensor_Value:
+    Daylight_Savings_Value:
       type: object
       required:
-        - timestamp
-        - temperature
-        - pressure
-        - humidity
-        - air_quality
+        - status
       properties:
-        timestamp:
+        status:
           type: string
-          format: date-time
-        temperature:
-          type: number
-          minimum: -50
-          maximum: 40
-          example: 18
-        pressure:
-          type: number
-          minimum: 950
-          maximum: 1050
-          example: 1005
-        humidity:
-          type: number
-          minimum: 25
-          maximum: 75
-          example: 48
-        air_quality:
-          type: number
-          minimum: 0
-          maximum: 500
-          example: 25
+          enum: [ off, on ]
 
-    Sensor_Settings:
+    Time_Zone_Value:
       type: object
+      required:
+        - time_zone
       properties:
-        temperature:
-          $ref: '#/components/schemas/Active'
-        pressure:
-          $ref: '#/components/schemas/Active'
-        humidity:
-          $ref: '#/components/schemas/Active'
-        air_quality:
-          $ref: '#/components/schemas/Active'
-        display:
-          $ref: '#/components/schemas/Sensor_Display'
+        time_zone:
+          type: string
 
     Clock_Settings:
       type: object
@@ -188,8 +214,6 @@ components:
       properties:
         colours:
           $ref: '#/components/schemas/Clock_Colours'
-        sensors:
-          $ref: '#/components/schemas/Sensor_Settings'
 
     Clock_Colours:
       type: object
@@ -197,7 +221,7 @@ components:
         - marker
         - hour_hand
         - minute_hand
-        - caridnal
+        - cardinal
       properties:
         marker:
           $ref: '#/components/schemas/Colour'
@@ -229,16 +253,16 @@ components:
         Defines how sensor values are displayed as a colour on the clock face.
         The cardinal (12, 3, 6, 9) markers are used for this. The colour will be
         as follows
-          When the sensor value is less than or equal to `minimum_value` the colour
-          will be `minimum_colour`
-          When the sensor value is greater than or equal to `maximum_value` the colour
-          will be `maximum_colour`
-          When the sensor value is between `optimal_low` and `optimal_high` the colour
-          will be `optimal_colour`
-          When the sensor value is between `minimum_value` and `optimal_low` the colour
-          will be a mix of `minimum_colour` and `optimal_colour`
-          When the sensor value is between 'optimal_high` and `maiximum_value` the 
-          colour will be a mix of `optimal_colour` and `maximum_colour`
+        When the sensor value is less than or equal to `minimum_value` the colour
+        will be `minimum_colour`
+        When the sensor value is greater than or equal to `maximum_value` the colour
+        will be `maximum_colour`
+        When the sensor value is between `optimal_low` and `optimal_high` the colour
+        will be `optimal_colour`
+        When the sensor value is between `minimum_value` and `optimal_low` the colour
+        will be a mix of `minimum_colour` and `optimal_colour`
+        When the sensor value is between 'optimal_high` and `maiximum_value` the
+        colour will be a mix of `optimal_colour` and `maximum_colour`
       properties:
         minimum_value:
           type: number
@@ -291,3 +315,17 @@ components:
           type: number
         reason:
           type: string
+
+  responses:
+    400:
+      description: Bad request, incorrectly formatted
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    500:
+      description: Server error, unable to complete request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
