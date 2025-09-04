@@ -14,6 +14,9 @@
 # production
 /build
 
+# generated code
+/gen
+
 # misc
 .DS_Store
 .env.local

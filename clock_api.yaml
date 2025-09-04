@@ -5,14 +5,14 @@ info:
   version: 1.0.0
 
 servers:
-  - url: 'http:/localhost'
+  - url: 'http://localhost:6000'
 
 paths:
   /clock:
-    summary: Provides time keeping operations
     get:
       tags:
         - Clock
+      summary: Get details of clock settings
       description: |
         ## Get clock details
          Returns current date and time.
@@ -33,6 +33,7 @@ paths:
     put:
       tags:
         - Clock
+      summary: Set clock settings
       description: |
         ## Set clock details
          Can be used to set current time, 
@@ -165,22 +166,19 @@ paths:
             $ref: '#/components/responses/500'
 
   /display:
-    summary: Provides operations to control tyhe clock display
     get:
       tags:
         - Display
+      summary: Get clock display settings
       description: |
         ## Display Control
-        Allows the setting of colours used in the clock display.
+        Allows the viewing of colours used in the clock display.
         * Markers: used to mark the position of hours
         * Hour Hand: marks the current hour
         * Minute Hand: marks the current minute
         * "Cardinal" markers: used to set colour of hours 12, 3, 6 & 9
           * Fixed colour
           * Temperature dependant colour
-            * Baltic - below recommended temperature
-            * Goldilocks - within optimal range
-            * Tropical - above recommended temperature
       responses:
         200:
           description: Returns current display settings
@@ -190,19 +188,40 @@ paths:
                 $ref: '#/components/schemas/Display_Colours'
         500:
           $ref: '#/components/responses/500'
+    put:
+      tags:
+        - Display
+      summary: Set clock display settings
+      description: |
+        ## Display Settings
+        Allow setting of colours used in the clock display.
+                * Markers: used to mark the position of hours
+        * Hour Hand: marks the current hour
+        * Minute Hand: marks the current minute
+        * "Cardinal" markers: used to set colour of hours 12, 3, 6 & 9
+          * Fixed colour
+          * Temperature dependant colour
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Display_Colours'
+      responses:
+        200:
+          description: Successfully updated settings, returns new settings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Display_Colours'
+        400:
+          $ref: '#/components/responses/400'
+        500:
+          $ref: '#/components/responses/500'
 
 
 components:
   schemas:
-    Time_Value:
-      type: object
-      required:
-        - time
-      properties:
-        time:
-          type: string
-          format: date-time
-
     Clock_Detail:
       type: object
       properties:
@@ -212,7 +231,16 @@ components:
         daylight_savings:
           $ref: '#/components/schemas/Active'
         timezone:
+          $ref: '#/components/schemas/Time_Zone'
+
+    Time_Value:
+      type: object
+      required:
+        - time
+      properties:
+        time:
           type: string
+          format: date-time
 
     Daylight_Savings_Value:
       type: object
@@ -220,8 +248,7 @@ components:
         - status
       properties:
         status:
-          type: string
-          enum: [ off, on ]
+          $ref: '#/components/schemas/Active'
 
     Time_Zone_Value:
       type: object
@@ -229,7 +256,7 @@ components:
         - time_zone
       properties:
         time_zone:
-          type: string
+          $ref: '#/components/schemas/Time_Zone'
 
     Display_Colours:
       type: object
@@ -247,21 +274,21 @@ components:
           $ref: '#/components/schemas/Colour'
         cardinal:
           type: object
+          required:
+            - use_temperature
           properties:
-            use_sensor:
-              type: boolean
+            use_temperature:
+              $ref: '#/components/schemas/Active'
             colour:
               $ref: '#/components/schemas/Colour'
-            sensor:
-              $ref: '#/components/schemas/Sensor'
       example:
         marker: "#040404"
         hour_hand: "#0000FF"
         minute_hand: "#FF0000"
         cardinal:
-          use_sensor: "false"
+          use_temperature: "off"
           colour: "#00FF00"
-          sensor: "temperature"
+
     Active:
       type: string
       enum:
@@ -269,26 +296,27 @@ components:
         - off
       example: "on"
 
+    Time_Zone:
+      type: string
+      enum:
+        - gmt
+        - local
+      example: "local"
+
     Colour:
       type: string
       pattern: ^#[0-9a-fA-F]{6}$
       example: "#00FF00"
-
-    Sensor:
-      type: string
-      enum:
-        - temperature
-        - pressure
-        - humidity
-        - air_quality
 
     Error:
       type: object
       properties:
         code:
           type: number
+          example: 400
         reason:
           type: string
+          example: "Unable to complete operation, request incorrectly formatted"
 
   responses:
     400:
