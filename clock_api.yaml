@@ -303,6 +303,13 @@ components:
         - local
       example: "local"
 
+    Temperature_Unit:
+      type: string
+      enum:
+        - Celsius
+        - Fahrenheit
+      example: "Celsius"
+
     Colour:
       type: string
       pattern: ^#[0-9a-fA-F]{6}$
